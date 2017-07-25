@@ -15,5 +15,6 @@
     </a>
 </p>
 
+
 <!-- A hidden input to set and post the chosen image id -->
 <input class="custom-img-id" name="custom-img-id" type="hidden" value="<?php echo esc_attr( $imageID ); ?>" />
