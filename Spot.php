@@ -28,18 +28,31 @@ class SpotPlugin
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
     }
 
+    /**
+    * Static method for unistall plugin.
+    */
     public static function uninstallPlugin()
     {
         if( self::userAccess() && self::adminReffer() ) {
-            // Delete all posts type 'spot'
+            // TODO: Delete all posts type 'spot'
         }
     }
 
+    /**
+    * Method for check current user access lvl.
+    *
+    * @return bool.
+    */
     public static function userAccess()
     {
         return ( current_user_can( 'activate_plugins' ) ) ? true : false;
     }
 
+    /**
+    * Method for check request reffer.
+    *
+    * @return bool return bool or break script execution.
+    */
     public static function adminReffer()
     {       
         $plugin = isset( $_REQUEST['plugin'] ) ? $_REQUEST['plugin'] : '';
@@ -85,8 +98,8 @@ class SpotPlugin
     */
     public function registerMetaboxes() 
     {
-        add_meta_box( 'spot-address', _x( 'Address', 'Spot' ), array( $this, 'addressView'), $this->slug );
-        add_meta_box( 'spot-gallery', _x( 'Images', 'Spot' ), array( $this, 'galleryView'), $this->slug );
+        add_meta_box( 'address', _x( 'Address', 'Spot' ), array( $this, 'addressView'), $this->slug );
+        add_meta_box( 'gallery', _x( 'Images', 'Spot' ), array( $this, 'galleryView'), $this->slug );
     }
 
     /**
@@ -96,7 +109,13 @@ class SpotPlugin
     */
     public function saveMetaboxesData( $post_id ) 
     {
-        // Save logic goes here. Don't forget to include nonce checks!
+        global $post;
+
+        if( is_null($post) || $post->post_type != $this->slug ) {
+            return;
+        }
+
+        update_post_meta( $post_id, 'gallery', $_POST['gallery']);
     }
 
     /**
@@ -117,7 +136,7 @@ class SpotPlugin
     */
     public function addressView( $post ) 
     {
-        wp_nonce_field();
+        // wp_nonce_field();
 
         include __DIR__ . '/metaboxes/views/address.php';
     }
@@ -129,12 +148,22 @@ class SpotPlugin
     */
     public function galleryView( $post )
     {
-        wp_nonce_field();
+        $mediaURL = esc_url( get_upload_iframe_src( 'image', $post->ID ) );
+        $gallery = get_post_meta( $post->ID, 'gallery', true );
 
-        $uploadLink = esc_url( get_upload_iframe_src( 'image', $post->ID ) );
-        $imageID = get_post_meta( $post->ID, '_your_img_id', true );
-        $images = wp_get_attachment_image_src( $imageID, 'full' );
+        if( $gallery ) {
+            $IDs = explode(',', $gallery);
 
+            $images = array();
+
+            foreach ($IDs as $id ) {
+                $images[] = (object)[
+                    'id' => $id,
+                    'url' => wp_get_attachment_image_src( $id, 'thumbnail' )[0]
+                ];
+            }
+        }
+        
         include __DIR__ . '/metaboxes/views/gallery.php';
     }
 

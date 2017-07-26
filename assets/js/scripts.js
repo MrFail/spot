@@ -1,75 +1,76 @@
+/**
+ * Gallery metabox events
+ */
 jQuery(function($){
-
-  // Set all variables to be used in scope
-  var frame,
-      metaBox = $('#spot-gallery'),
-      addImgLink = metaBox.find('.upload-custom-img'),
-      delImgLink = metaBox.find( '.delete-custom-img'),
-      imgContainer = metaBox.find( '.custom-img-container'),
-      imgIdInput = metaBox.find( '.custom-img-id' );
+    var frame;
+    var metaBox = $('#gallery');
+    var imgIdInput = $('#gallery .images-array' );
   
-  // ADD IMAGE LINK
-  addImgLink.on( 'click', function( event ){
-    
-    event.preventDefault();
-    
-    // If the media frame already exists, reopen it.
-    if ( frame ) {
-      frame.open();
-      return;
-    }
-    
-    // Create a new media frame
-    frame = wp.media({
-      title: 'Select or Upload Media Of Your Chosen Persuasion',
-      button: {
-        text: 'Use this media'
-      },
-      multiple: false  // Set to true to allow multiple files to be selected
+    $('#gallery .add-new-item').on( 'click', function( event ){
+        event.preventDefault();
+
+        if ( frame ) {
+            frame.open();
+            return;
+        }
+
+        frame = wp.media({
+            title: 'Select or Upload Media Of Your Chosen Persuasion',
+            button: {
+                text: 'Use this media'
+            },
+            multiple: true
+        });
+
+        frame.on('open', function () {
+            var selectedImages = imgIdInput.val().split(',');
+            var library = frame.state().get('selection');
+
+            selectedImages.forEach(function(id){
+                attachment = wp.media.attachment(id);
+                attachment.fetch();
+                library.add( attachment );
+            });
+        });
+
+        frame.on( 'select', function() {
+            var attachments = frame.state().get('selection').toJSON();
+
+            jQuery(document).ready(function(){
+                var items = jQuery('.gallery-items').find('.gallery-item');
+
+                if( items.length ) {
+                    items.remove();
+                }
+            })
+
+            arrayIDs = attachments.map( function( attachment ){
+                image = '<img src="' + attachment.sizes.thumbnail.url + '" alt="" style="max-width:100%;"/>';
+                action = "<button type='button' data-target='" + attachment.id + "' class='button-danger'><span class='dashicons dashicons-trash'></span></button>";
+                div = "<div data-id='" + attachment.id + "' class='gallery-item'>" + image + action + "</div>";
+                $('#gallery .gallery-items').prepend( div );
+
+                return attachment.id;
+            })
+
+            imgIdInput.val( arrayIDs );
+        });
+
+        frame.open();
     });
 
-    
-    // When an image is selected in the media frame...
-    frame.on( 'select', function() {
-      
-      // Get media attachment details from the frame state
-      var attachment = frame.state().get('selection').first().toJSON();
+    $(document).on('click','#gallery button.button-danger',function(){
 
-      // Send the attachment URL to our custom image input field.
-      imgContainer.append( '<img src="'+attachment.url+'" alt="" style="max-width:100%;"/>' );
+        var id = $(this).data('target');
+        console.log(id)
 
-      // Send the attachment id to our hidden input
-      imgIdInput.val( attachment.id );
+        var array = imgIdInput.val().split(',');
 
-      // Hide the add image link
-      addImgLink.addClass( 'hidden' );
+        array = array.filter(function( value ){
+            return id != value;
+        });
 
-      // Unhide the remove image link
-      delImgLink.removeClass( 'hidden' );
-    });
-
-    // Finally, open the modal on click
-    frame.open();
-  });
-  
-  
-  // DELETE IMAGE LINK
-  delImgLink.on( 'click', function( event ){
-
-    event.preventDefault();
-
-    // Clear out the preview image
-    imgContainer.html( '' );
-
-    // Un-hide the add image link
-    addImgLink.removeClass( 'hidden' );
-
-    // Hide the delete image link
-    delImgLink.addClass( 'hidden' );
-
-    // Delete the image id from the hidden input
-    imgIdInput.val( '' );
-
-  });
-
+        $(this).parent().remove();
+        imgIdInput.val(array);
+    })
 });

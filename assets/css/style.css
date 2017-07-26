@@ -1,4 +1,65 @@
-#gallery,#address {
-	background-color: #333;
+/**
+ * Gallery Styles
+ */
+.gallery-items > div {
+	position: relative;
+    width: 150px;
+    display: inline-block;
+    margin: 5px;
+    vertical-align: top;
+}
+
+.add-new-item {
+	width: 150px;
+    height: 150px;
+    background: transparent;
+    border: 1px dotted #0073aa;
+    cursor: pointer;
+    outline: none;
+    color: #0073aa;
+}
+.add-new-item:hover {
+	background: #ccc;
+}
+
+.button-danger {
+	background-color: #c51414;
+    border: none;
+    padding: 10px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: #fff;
+    outline: none;
+    cursor: pointer;
+}
+
+.button-danger:hover {
+	background-color: #a90d0d;
+	color: #bbb;
+}
+
+.button-danger:active {
+	background-color: #c51414;
 	color: #fff;
+}
+
+/**
+ * Address styles
+ */
+#web-address > input,#map > input {
+    width: 100%;
+}
+
+#personal-data > div,#map > div {
+    width: 49.5%;
+    display: inline-block;
+    vertical-align: top;
+}
+
+#personal-data input,#map input {
+    width: 100%;
+}
+.br {
+    height: 40px;
 }

@@ -1,20 +1,20 @@
-<!-- Your image container, which can be manipulated with js -->
-<div class="custom-img-container">
-    <?php if ( is_array( $images ) ) : ?>
-    	<?php foreach ($images as $url ): ?>
-        	<img src="<?php echo $image; ?>" alt="" style="max-width:100%;" />
-        	    <a class="delete-custom-img" href="#"> <?php _e('Remove this image') ?> </a>
-    	<?php endforeach ?>
-    <?php endif; ?>
+<div class="gallery-items">
+<?php if ( isset( $images ) && is_array( $images ) ) : ?>
+	<?php foreach ($images as $image ): ?>
+	<div data-id='<?php echo $image->id; ?>' class='gallery-item'>
+		<img src="<?php echo $image->url; ?>" alt="" style="max-width:100%;"/>
+		<button data-target='<?php echo $image->id; ?>' type='button' class='button-danger'>
+			<span class='dashicons dashicons-trash'></span>
+		</button>
+	</div>
+	<?php endforeach ?>
+<?php endif; ?>
+	<div>
+		<button  type='button' class="add-new-item"  href="<?php echo $mediaURL; ?>">
+			<span class="dashicons dashicons-plus"></span>
+		</button>
+	</div>
 </div>
 
-<!-- Your add & remove image links -->
-<p class="hide-if-no-js">
-	<a class="upload-custom-img"  href="<?php echo $uploadLink ?>">
-        <?php _e('Set custom image') ?>
-    </a>
-</p>
-
-
 <!-- A hidden input to set and post the chosen image id -->
-<input class="custom-img-id" name="custom-img-id" type="hidden" value="<?php echo esc_attr( $imageID ); ?>" />
+<input class="images-array" name="gallery" type="hidden" value="<?php echo esc_attr( $gallery ); ?>" />
