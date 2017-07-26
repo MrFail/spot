@@ -25,6 +25,18 @@ class SpotPlugin
         add_action( 'save_post', array( $this, 'saveMetaboxesData') );
         add_action( 'admin_enqueue_scripts', array( $this, 'registerAssets' ) );
 
+        
+
+            // Example of register route
+            // TODO: Create 2 classes for this shit , first for register all routes and second class will be callback
+            // dunno how to do that, i have some idea ,but i need to check for see if it's ok or not ...
+            // https://developer.wordpress.org/rest-api/extending-the-rest-api/adding-custom-endpoints/
+        // add_action( 'rest_api_init', function () {
+        //         register_rest_route( 'myroutes', '/menu', array(
+        //         'methods' => 'GET',
+        //         'callback' => 'get_menu',
+        //     ) );
+        // } );
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
     }
 
