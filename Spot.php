@@ -116,6 +116,12 @@ class SpotPlugin
         }
 
         update_post_meta( $post_id, 'gallery', $_POST['gallery']);
+        update_post_meta( $post_id, 'web_address', $_POST['web_address']);
+        update_post_meta( $post_id, 'phone', $_POST['phone']);
+        update_post_meta( $post_id, 'email', $_POST['email']);
+        update_post_meta( $post_id, 'address', $_POST['address']);
+        update_post_meta( $post_id, 'latitude', $_POST['latitude']);
+        update_post_meta( $post_id, 'longitude', $_POST['longitude']);
     }
 
     /**
@@ -137,6 +143,13 @@ class SpotPlugin
     public function addressView( $post ) 
     {
         // wp_nonce_field();
+        $web_address = get_post_meta( $post->ID, 'web_address', true );
+        $phone = get_post_meta( $post->ID, 'phone', true );
+        $email = get_post_meta( $post->ID, 'email', true );
+
+        $address = get_post_meta( $post->ID, 'address', true );
+        $latitude = get_post_meta( $post->ID, 'latitude', true );
+        $longitude = get_post_meta( $post->ID, 'longitude', true );
 
         include __DIR__ . '/metaboxes/views/address.php';
     }
@@ -157,10 +170,12 @@ class SpotPlugin
             $images = array();
 
             foreach ($IDs as $id ) {
-                $images[] = (object)[
+                $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
+
+                $images[] = (object)array(
                     'id' => $id,
-                    'url' => wp_get_attachment_image_src( $id, 'thumbnail' )[0]
-                ];
+                    'url' => $thumbnail[0]
+                );
             }
         }
         

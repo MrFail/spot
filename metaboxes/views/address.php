@@ -1,29 +1,29 @@
 <div id="address">
 	<div id="web-address" class="form-group">
 		<label>Web address</label>
-		<input type="text" name="web_address" value="<?php //echo $web_address; ?>" class="newtag form-input-tip ui-autocomplete-input" autocomplete="off" />
+		<input type="text" name="web_address" value="<?php echo $web_address; ?>" class="newtag form-input-tip ui-autocomplete-input" autocomplete="off" />
 	</div>
 	<div id="personal-data" class="form-group">
 		<div class="left">
 			<label>Phone number</label>
-			<input type="text" name="phone" value="<?php //echo $phone; ?>" autocomplete="off" />
+			<input type="text" name="phone" value="<?php echo $phone; ?>" autocomplete="off" />
 		</div>
 		<div class="right">
 			<label>Email address</label>
-			<input type="email" name="email" value="<?php //echo $email; ?>" autocomplete="off" />
+			<input type="email" name="email" value="<?php echo $email; ?>" autocomplete="off" />
 		</div>
 	</div>
 	<div class="br"></div>
 	<div id="map" class="form-group">
 		<label>Address</label>
-		<input type="text" name="address" value="<?php //echo $address; ?>" class="newtag form-input-tip ui-autocomplete-input" autocomplete="off" />
+		<input type="text" name="address" value="<?php echo $address; ?>" class="newtag form-input-tip ui-autocomplete-input" autocomplete="off" />
 		<div class="left">
 			<label>Latitude</label>
-			<input type="text" name="latitude" value="<?php //echo $latitude; ?>" autocomplete="off" />
+			<input type="text" name="latitude" value="<?php echo $latitude; ?>" autocomplete="off" />
 		</div>
 		<div class="right">
 			<label>Longitude </label>
-			<input type="email" name="longitude" value="<?php //echo $longitude; ?>" autocomplete="off" />
+			<input type="text" name="longitude" value="<?php echo $longitude; ?>" autocomplete="off" />
 		</div>
 	</div>
 </div>
