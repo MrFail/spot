@@ -1,4 +1,5 @@
 <?php defined( 'ABSPATH' ) or die( 'You have no right to access this file' );
+
 /**
 Plugin Name: Spot
 Description: Cool plugin for add new spots into your website
@@ -7,6 +8,7 @@ License: GPLv2 or later
 version: 1.0
 Text Domain: Spot
 */
+
 
 class SpotPlugin
 {
@@ -20,12 +22,23 @@ class SpotPlugin
     */
     public function __construct()
     {
+        spl_autoload_register( array( $this, 'autoloader') );
         add_action('init', array($this,'registerCustomPost') );
         add_action( 'add_meta_boxes', array($this,'registerMetaboxes') );
         add_action( 'save_post', array( $this, 'saveMetaboxesData') );
         add_action( 'admin_enqueue_scripts', array( $this, 'registerAssets' ) );
+        add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
+        add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 ); 
 
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
+    }
+
+    /**
+    * Autoloader for all classes in plugin
+    */
+    public static function autoloader( $class_name )
+    {
+        include 'inc/' . $class_name . '.php';
     }
 
     /**
@@ -86,11 +99,39 @@ class SpotPlugin
             'menu_position'       => 5,
             'menu_icon'           => 'dashicons-location', 
             'supports'            => array('title','editor','thumbnail'),
-            'taxonomies'          => array('category'),
+            // 'taxonomies'          => array('category'),
             'rewrite'             => array( 'slug' => 'book' ),
         );
 
 		register_post_type( $this->slug, $arguments);
+    }
+
+    public function registerCustomTaxonomy() 
+    {
+        $labels = array(
+            'name'              => _x( 'Categories', 'taxonomy general name' ),
+            'singular_name'     => _x( 'Category', 'taxonomy singular name' ),
+            'search_items'      => __( 'Search Categories' ),
+            'all_items'         => __( 'All Categories' ),
+            'parent_item'       => __( 'Parent Category' ),
+            'parent_item_colon' => __( 'Parent Category:' ),
+            'edit_item'         => __( 'Edit Category' ),
+            'update_item'       => __( 'Update Category' ),
+            'add_new_item'      => __( 'Add New Category' ),
+            'new_item_name'     => __( 'New Category Name' ),
+            'menu_name'         => __( 'Categories' ),
+        );
+
+        $args = array(
+            'hierarchical'      => true,
+            'labels'            => $labels,
+            'show_ui'           => true,
+            'show_admin_column' => true,
+            'query_var'         => true,
+            'rewrite'           => array( 'slug' => 'categories' ),
+        );
+
+        register_taxonomy( 'spot_category', array( 'spot' ), $args );
     }
 
     /**
@@ -183,20 +224,26 @@ class SpotPlugin
     }
 
     /**
-    * Debug method.
-    *
-    * @param array|string|int|object $data data for debug.
-    * @param bool $die stop execution of script.    
-    */
-    private function debug( $data, $die = FALSE )
-    {
-        echo "<pre>";
-        print_r($data);
-        echo "</pre>";
+     * Method for register all REST Routes
+     */
+    public function registerRoutes() {
+        // add routes here
+        $handler = new Handler();
+        $routes = new Routes();
 
-        if( $die )
-            die();
+        // $args = array( 'page' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
+        $routes->get("spots/page/(?P<page>\d+)",/* $args, */array($handler, 'getAllSpots') );
+
+        // $args = array( 'id' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
+        $routes->get("spot/(?P<id>\d+)", /*$args, */array( $handler, 'getSpotById') );
+
+        // $args = array( 'id' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
+        $routes->get("spot/categories", /*$args,*/ array( $handler, 'getCategories'));
     }
+    
+
+
+
 }
 
 new SpotPlugin();
