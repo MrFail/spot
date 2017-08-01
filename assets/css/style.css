@@ -63,3 +63,8 @@
 .br {
     height: 40px;
 }
+
+#address input#search {
+    max-width: 500px !important;
+    height: 25px !important;
+}

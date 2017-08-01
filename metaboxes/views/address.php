@@ -19,54 +19,76 @@
 		<input type="text" name="address" value="<?php echo $address; ?>" class="newtag form-input-tip ui-autocomplete-input" autocomplete="off" />
 		<div class="left">
 			<label>Latitude</label>
-			<input type="text" name="latitude" value="<?php echo $latitude; ?>" autocomplete="off" />
+			<input id="latitude" type="text" name="latitude" value="<?php echo $latitude; ?>" autocomplete="off" />
 		</div>
 		<div class="right">
 			<label>Longitude </label>
-			<input type="text" name="longitude" value="<?php echo $longitude; ?>" autocomplete="off" />
+			<input id="longitude" type="text" name="longitude" value="<?php echo $longitude; ?>" autocomplete="off" />
 		</div>
 	</div>
+  <div id="geo-location" style="height: 500px;">
+  </div>
 </div>
+  <script>
 
-    <script>
-      // Note: This example requires that you consent to location sharing when
-      // prompted by your browser. If you see the error "The Geolocation service
-      // failed.", it means you probably did not give permission for the browser to
-      // locate you.
+    var markersArray = [];
+      function initMap() {
+        <?php if( isset($latitude) && !empty($latitude) && isset($longitude) && !empty($longitude) ): ?>
+          var location = {lat: <?php echo $latitude; ?>, lng: <?php echo $longitude; ?> };
+        <?php else: ?>
+          var location = {lat: -34.397, lng: 150.644 };
+        <?php endif; ?>
+        
 
-      // function initMap() {
-      //   var map = new google.maps.Map(document.getElementById('map'), {
-      //     center: {lat: -34.397, lng: 150.644},
-      //     zoom: 6
-      //   });
-      //   var infoWindow = new google.maps.InfoWindow({map: map});
+        var map = new google.maps.Map(document.getElementById('geo-location'), {
+          center: location,
+          zoom: 17,
+        });
+        var infoWindow = new google.maps.InfoWindow({map: map});
 
-      //   // Try HTML5 geolocation.
-      //   if (navigator.geolocation) {
-      //     navigator.geolocation.getCurrentPosition(function(position) {
-      //       var pos = {
-      //         lat: position.coords.latitude,
-      //         lng: position.coords.longitude
-      //       };
+        var marker = new google.maps.Marker({
+            position: location,
+            title: <?php echo isset( $post->post_title ) ? "'$post->post_title'" : "'Location'"; ?>,
+        });
 
-      //       infoWindow.setPosition(pos);
-      //       infoWindow.setContent('Location found.');
-      //       map.setCenter(pos);
-      //     }, function() {
-      //       handleLocationError(true, infoWindow, map.getCenter());
-      //     });
-      //   } else {
-      //     // Browser doesn't support Geolocation
-      //     handleLocationError(false, infoWindow, map.getCenter());
-      //   }
-      // }
+        // To add the marker to the map, call setMap();
+        marker.setMap(map);
+        markersArray.push(marker);
+        // moveBus( map, marker );
+        google.maps.event.addListener(map, "click", function(event) {
+            // place a marker
+            placeMarker(map,event.latLng);
 
-      // function handleLocationError(browserHasGeolocation, infoWindow, pos) {
-      //   infoWindow.setPosition(pos);
-      //   infoWindow.setContent(browserHasGeolocation ?
-      //                         'Error: The Geolocation service failed.' :
-      //                         'Error: Your browser doesn\'t support geolocation.');
-      // }
+            // display the lat/lng in your form's lat/lng fields
+            document.getElementById("latitude").value = event.latLng.lat();
+            document.getElementById("longitude").value = event.latLng.lng();
+        });
+      }
+      function placeMarker(map,location) {
+          // first remove all markers if there are any
+          deleteOverlays();
+
+          var marker = new google.maps.Marker({
+              position: location, 
+              map: map
+          });
+
+          // add marker in markers array
+          markersArray.push(marker);
+
+          //map.setCenter(location);
+          console.log(markersArray);
+      }
+
+      // Deletes all markers in the array by removing references to them
+      function deleteOverlays() {
+          if (markersArray) {
+              for (i in markersArray) {
+                  markersArray[i].setMap(null);
+              }
+          markersArray.length = 0;
+          }
+      }
     </script>
-    <!-- <script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap"> -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCDWE4UlcMpkHdcMHPzc8j0LEW7euy4YVs&libraries=places&callback=initMap">
     </script>
