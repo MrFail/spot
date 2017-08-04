@@ -68,3 +68,11 @@
     max-width: 500px !important;
     height: 25px !important;
 }
+
+#feature-image {
+    width: 100%;
+}
+
+#feature-image > label {
+    margin-bottom: 10px;
+}

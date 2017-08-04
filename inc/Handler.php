@@ -30,13 +30,13 @@ class Handler
 	public function getAllSpots( $request )
 	{
 		$page = $request['page'] ? $request['page'] : 1;
-		
+		$perPage = $request['per_page'] ? $request['per_page'] : 10;
 		// TODO: add what conditions u need
 		// post_per_page
 		// order_by
 
 		$args = array(
-			'posts_per_page' => 1,
+			'posts_per_page' => $perPage,
 			'post_type'      => $this->post_type,
 			'paged'          => $page,
 			'post_status'    => 'publish'
@@ -44,7 +44,7 @@ class Handler
 
 		$spots = get_posts( $args );
 
-		return $spots;
+		return array( 'page' => $page, 'per_page' => $perPage, 'spots' => $spots);
 	}
 	public function getSpotById( $request )
 	{
@@ -73,8 +73,28 @@ class Handler
 	}
 	public function getCategories( $request )
 	{
-		$terms = get_terms( $this->taxonomy, array( 'hide_empty' => false ) );
-		
-		return $terms;
+		$page = $request['page'] ? $request['page'] : 1;
+		$perPage = $request['per_page'] ? $request['per_page'] : 10;
+
+		$categories = get_terms( array(
+		    'taxonomy' => $this->taxonomy,
+		    'hide_empty' => false
+		) );
+
+		$categories = array_map( function( $category ){
+			$category->id = $category->term_id;
+
+			unset( $category->term_id );
+			unset( $category->term_group );
+			unset( $category->taxonomy );
+			unset( $category->filter );
+			unset( $category->parent );
+			unset( $category->count );
+			unset( $category->term_taxonomy_id );
+
+			return $category;
+		}, $categories);
+	
+		return array( 'page' => $page, 'per_page' => $perPage, 'categories' => $categories);
 	}
 }
