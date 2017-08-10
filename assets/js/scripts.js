@@ -157,16 +157,9 @@ jQuery(function($){
         $(this).parent().remove();
 
         frame.on( 'select', function() {
-            var attachment = frame.state().get('selection').toJSON();
+            var attachment = frame.state().get('selection').toJSON()[0];
 
-            jQuery(document).ready(function(){
-                var items = jQuery('.gallery-items').find('.gallery-item');
-
-                if( items.length ) {
-                    items.remove();
-                }
-            })
-
+            console.log(attachment);
             image = '<img src="' + attachment.sizes.thumbnail.url + '" alt="" style="max-width:100%;"/>';
             action = "<button type='button' data-target='" + attachment.id + "' class='button-warning'><span class='dashicons dashicons-edit'></span></button>";
             action += "<button type='button' data-target='" + attachment.id + "' class='button-danger'><span class='dashicons dashicons-trash'></span></button>";
@@ -191,5 +184,23 @@ jQuery(function($){
         </div>";
         $('#feature-image > #thumbnail').html( div );
         imgIdInput.val('');
+    })
+
+    $('#addtag #submit').click(function(){
+        if (!$('#addtag .form-invalid').length) {
+            console.log($('#feature-image > #thumbnail > #new-feature-image').length)
+            if( $('#feature-image > #thumbnail > #new-feature-image').length != 0 ) {
+                imgIdInput.val("");
+            }
+
+            $('#feature-image > #thumbnail > #new-feature-image').empty();
+            var media_url = imgIdInput.data('href');
+            var div = "<div id='new-feature-image'> \
+                <button  type='button' class='add-new-item'  href='" + media_url +"'>\
+                    <span class='dashicons dashicons-plus'></span>\
+                </button>\
+            </div>";
+            $('#feature-image > #thumbnail').html( div );
+        }
     })
 });
