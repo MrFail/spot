@@ -38,9 +38,12 @@ class SpotPlugin
         add_action( 'save_post', array( $this, 'saveMetaboxesData') );
         add_action( 'admin_enqueue_scripts', array( $this, 'registerAssets' ) );
         add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
-        add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 ); 
-        add_action( "{$this->taxonomy}_add_form_fields",  array( $this, 'featureMetabox'), 10, 2 );
-        add_action( "edit_{$this->taxonomy}",  array( $this, 'saveFeatureImage'), 10, 2 );
+        add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 );
+
+        // add_action('create_' . $this->taxonomy,  array( $this, 'addCategory'), 10, 2);
+        add_action( $this->taxonomy . "_add_form_fields",  array( $this, 'featureMetabox'), 10, 2 );
+        add_action( $this->taxonomy . "_edit_form_fields", array( $this, 'featureMetabox'), 10, 2);
+        add_action( "edit_" . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2 );
 
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
     }
@@ -175,14 +178,26 @@ class SpotPlugin
         }
     }
 
+    public function addCategory ($term_id, $taxonomy_term_id)
+    {
+        // wp_insert_term( 'feature_image', $this->taxonomy, $_POST['feature_image'] );
+    }
+
     /**
     * Save meta box content.
     *
     * @param int $term_id Taxonomy ID
     */
-    public function saveFeatureImage( $term_id )
+    public function saveFeatureImage( $id )
     {
-        update_post_meta( $term_id, 'image', $_POST['image']);
+        echo "<pre>";
+        print_r($_POST);
+        echo "</pre>";
+        // die();
+        // update_post_meta( $term_id, 'image', $_POST['image']);
+
+
+        update_option( $this->taxonomy . "_$id", array('image' => $_POST['feature_image']) );
     }
     /**
     * Register assets for this plugin.
@@ -248,7 +263,9 @@ class SpotPlugin
     public function featureMetabox( $taxonomy )
     {
         $mediaURL = esc_url( get_upload_iframe_src( 'image', $taxonomy->ID ) );
-        $id = get_post_meta( $post->ID, 'feature_image', true );
+        $meta = get_option( $this->taxonomy . "_" . $taxonomy->term_id );
+
+        $id = $meta['image'];
 
         if( $id ) {
             $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
