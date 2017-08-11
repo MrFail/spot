@@ -76,14 +76,26 @@ class Handler
 		$page = $request['page'] ? $request['page'] : 1;
 		$perPage = $request['per_page'] ? $request['per_page'] : 10;
 
-		$categories = get_terms( array(
-		    'taxonomy' => $this->taxonomy,
-		    'hide_empty' => false
-		) );
+		$term_count = get_terms( array('taxonomy' => $this->taxonomy,'hide_empty' => false,'fields' => 'count') );
+	    if ( !$term_count )
+	        return false;
+
+	    $max_num_pages = ceil( $term_count / $perPage );
+	    $offset = ( ( $page - 1 ) * $perPage );
+
+	    $args = [
+	        'number' => $perPage,
+	        'offset' => $offset,
+	        'taxonomy' => $this->taxonomy,
+		    'hide_empty' => false,
+	    ];
+
+		$categories = get_terms( $args );
 
 		$categories = array_map( function( $category ){
 			$category->id = $category->term_id;
-
+			$meta = get_option( $this->taxonomy . "_" . $category->id );
+			$category->icon_image = wp_get_attachment_image_src( $meta['image'], 'thumbnail' )[0];
 			unset( $category->term_id );
 			unset( $category->term_group );
 			unset( $category->taxonomy );
