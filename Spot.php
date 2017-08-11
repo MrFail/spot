@@ -38,7 +38,7 @@ class SpotPlugin
         add_action( 'save_post', array( $this, 'saveMetaboxesData') );
         add_action( 'admin_enqueue_scripts', array( $this, 'registerAssets' ) );
         add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
-        add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 );
+        add_action( 'init', array( $this, 'registerCustomTaxonomy') );
 
         // action for both forms create/edit
         add_action('create_' . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2);
@@ -283,7 +283,7 @@ class SpotPlugin
         $routes = new Routes();
 
         // $args = array( 'page' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
-        $routes->get("spots/page/(?P<page>\d+)",/* $args, */array($handler, 'getAllSpots') );
+        $routes->get("spots/",/* $args, */array($handler, 'getAllSpots') );
 
         // $args = array( 'id' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
         $routes->get("spot/(?P<id>\d+)", /*$args, */array( $handler, 'getSpotById') );
