@@ -40,10 +40,13 @@ class SpotPlugin
         add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
         add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 );
 
-        // add_action('create_' . $this->taxonomy,  array( $this, 'addCategory'), 10, 2);
+        // action for both forms create/edit
+        add_action('create_' . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2);
+        add_action( "edit_" . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2 );
+
+        // add metabox for both form craete/edit
         add_action( $this->taxonomy . "_add_form_fields",  array( $this, 'featureMetabox'), 10, 2 );
         add_action( $this->taxonomy . "_edit_form_fields", array( $this, 'featureMetabox'), 10, 2);
-        add_action( "edit_" . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2 );
 
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
     }
@@ -114,7 +117,6 @@ class SpotPlugin
             'menu_position'       => 5,
             'menu_icon'           => 'dashicons-location', 
             'supports'            => array('title','editor','thumbnail'),
-            // 'taxonomies'          => array('category'),
             'rewrite'             => array( 'slug' => 'book' ),
         );
 
@@ -178,26 +180,14 @@ class SpotPlugin
         }
     }
 
-    public function addCategory ($term_id, $taxonomy_term_id)
-    {
-        // wp_insert_term( 'feature_image', $this->taxonomy, $_POST['feature_image'] );
-    }
-
     /**
-    * Save meta box content.
+    * Save feature image of  spot category.
     *
     * @param int $term_id Taxonomy ID
     */
     public function saveFeatureImage( $id )
     {
-        echo "<pre>";
-        print_r($_POST);
-        echo "</pre>";
-        // die();
-        // update_post_meta( $term_id, 'image', $_POST['image']);
-
-
-        update_option( $this->taxonomy . "_$id", array('image' => $_POST['feature_image']) );
+        update_option( $this->taxonomy . "_" . $id, array('image' => $_POST['feature_image']) );
     }
     /**
     * Register assets for this plugin.
@@ -262,19 +252,24 @@ class SpotPlugin
     */
     public function featureMetabox( $taxonomy )
     {
-        $mediaURL = esc_url( get_upload_iframe_src( 'image', $taxonomy->ID ) );
-        $meta = get_option( $this->taxonomy . "_" . $taxonomy->term_id );
+        $mediaURL = esc_url( get_upload_iframe_src( 'image' ) );
+        $value = "";
 
-        $id = $meta['image'];
+        if( is_object($taxonomy) ) {
+            $meta = get_option( $this->taxonomy . "_" . $taxonomy->term_id );
+            $id = $meta['image'];
 
-        if( $id ) {
-            $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
+            if( $id ) {
+                $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
 
-            $image = (object)array(
-                'id' => $id,
-                'url' => $thumbnail[0]
-            );
-        } 
+                $image = (object)array(
+                    'id' => $id,
+                    'url' => $thumbnail[0]
+                );
+
+                $value = $id;
+            }
+        }
 
         include __DIR__ . '/metaboxes/views/feature_image.php';
     }
