@@ -14,8 +14,18 @@ class SpotPlugin
 {
     private $name = 'Spot';
 	private $slug = 'spot';
+    private $taxonomy = 'spot_category';
     private $css = '/assets/css/style.css';
     private $js = '/assets/js/scripts.js';
+    private $metaboxes = array(
+        'gallery',
+        'web_address',
+        'phone',
+        'email',
+        'address',
+        'latitude',
+        'longitude'
+    );
 
     /**
     * init plugin, add all actions here.
@@ -28,7 +38,15 @@ class SpotPlugin
         add_action( 'save_post', array( $this, 'saveMetaboxesData') );
         add_action( 'admin_enqueue_scripts', array( $this, 'registerAssets' ) );
         add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
-        add_action( 'init', array( $this, 'registerCustomTaxonomy'), 0 ); 
+        add_action( 'init', array( $this, 'registerCustomTaxonomy') );
+
+        // action for both forms create/edit
+        add_action('create_' . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2);
+        add_action( "edit_" . $this->taxonomy,  array( $this, 'saveFeatureImage'), 10, 2 );
+
+        // add metabox for both form craete/edit
+        add_action( $this->taxonomy . "_add_form_fields",  array( $this, 'featureMetabox'), 10, 2 );
+        add_action( $this->taxonomy . "_edit_form_fields", array( $this, 'featureMetabox'), 10, 2);
 
         register_uninstall_hook(__FILE__, 'SpotPlugin::uninstallPlugin');
     }
@@ -99,7 +117,6 @@ class SpotPlugin
             'menu_position'       => 5,
             'menu_icon'           => 'dashicons-location', 
             'supports'            => array('title','editor','thumbnail'),
-            // 'taxonomies'          => array('category'),
             'rewrite'             => array( 'slug' => 'book' ),
         );
 
@@ -131,7 +148,7 @@ class SpotPlugin
             'rewrite'           => array( 'slug' => 'categories' ),
         );
 
-        register_taxonomy( 'spot_category', array( 'spot' ), $args );
+        register_taxonomy( $this->taxonomy, array( 'spot' ), $args );
     }
 
     /**
@@ -156,15 +173,22 @@ class SpotPlugin
             return;
         }
 
-        update_post_meta( $post_id, 'gallery', $_POST['gallery']);
-        update_post_meta( $post_id, 'web_address', $_POST['web_address']);
-        update_post_meta( $post_id, 'phone', $_POST['phone']);
-        update_post_meta( $post_id, 'email', $_POST['email']);
-        update_post_meta( $post_id, 'address', $_POST['address']);
-        update_post_meta( $post_id, 'latitude', $_POST['latitude']);
-        update_post_meta( $post_id, 'longitude', $_POST['longitude']);
+        foreach ($this->metaboxes as $value) {
+            if( isset($_POST[$value]) ) {
+                update_post_meta( $post_id, $value, $_POST[$value]);
+            }
+        }
     }
 
+    /**
+    * Save feature image of  spot category.
+    *
+    * @param int $term_id Taxonomy ID
+    */
+    public function saveFeatureImage( $id )
+    {
+        update_option( $this->taxonomy . "_" . $id, array('image' => $_POST['feature_image']) );
+    }
     /**
     * Register assets for this plugin.
     */
@@ -183,15 +207,13 @@ class SpotPlugin
     */
     public function addressView( $post ) 
     {
-        // wp_nonce_field();
-        $web_address = get_post_meta( $post->ID, 'web_address', true );
-        $phone = get_post_meta( $post->ID, 'phone', true );
-        $email = get_post_meta( $post->ID, 'email', true );
+        $data = array();
 
-        $address = get_post_meta( $post->ID, 'address', true );
-        $latitude = get_post_meta( $post->ID, 'latitude', true );
-        $longitude = get_post_meta( $post->ID, 'longitude', true );
+        foreach( $this->metaboxes as $value ) {
+            $data[$value] = get_post_meta( $post->ID, $value, true );
+        }
 
+        extract($data);
         include __DIR__ . '/metaboxes/views/address.php';
     }
 
@@ -224,6 +246,35 @@ class SpotPlugin
     }
 
     /**
+    * Meta box display callback.
+    *
+    * @param WP_Taxonomy $taxonomy Current taxonomy object.
+    */
+    public function featureMetabox( $taxonomy )
+    {
+        $mediaURL = esc_url( get_upload_iframe_src( 'image' ) );
+        $value = "";
+
+        if( is_object($taxonomy) ) {
+            $meta = get_option( $this->taxonomy . "_" . $taxonomy->term_id );
+            $id = $meta['image'];
+
+            if( $id ) {
+                $thumbnail = wp_get_attachment_image_src( $id, 'thumbnail' );
+
+                $image = (object)array(
+                    'id' => $id,
+                    'url' => $thumbnail[0]
+                );
+
+                $value = $id;
+            }
+        }
+
+        include __DIR__ . '/metaboxes/views/feature_image.php';
+    }
+
+    /**
      * Method for register all REST Routes
      */
     public function registerRoutes() {
@@ -232,7 +283,7 @@ class SpotPlugin
         $routes = new Routes();
 
         // $args = array( 'page' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
-        $routes->get("spots/page/(?P<page>\d+)",/* $args, */array($handler, 'getAllSpots') );
+        $routes->get("spots/",/* $args, */array($handler, 'getAllSpots') );
 
         // $args = array( 'id' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
         $routes->get("spot/(?P<id>\d+)", /*$args, */array( $handler, 'getSpotById') );
@@ -240,10 +291,6 @@ class SpotPlugin
         // $args = array( 'id' => array( 'default' => 1, 'sanitize_callback' => 'absint' ) );
         $routes->get("spot/categories", /*$args,*/ array( $handler, 'getCategories'));
     }
-    
-
-
-
 }
 
 new SpotPlugin();

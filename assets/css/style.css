@@ -33,6 +33,17 @@
     outline: none;
     cursor: pointer;
 }
+.button-warning {
+    background-color: #ec971f;
+    border: none;
+    padding: 10px;
+    position: absolute;
+    top: 0;
+    right: 40px;
+    color: #fff;
+    outline: none;
+    cursor: pointer;
+}
 
 .button-danger:hover {
 	background-color: #a90d0d;
@@ -67,4 +78,20 @@
 #address input#search {
     max-width: 500px !important;
     height: 25px !important;
+}
+
+#feature-image {
+    width: 100%;
+}
+
+#feature-image > label {
+    margin-bottom: 10px;
+}
+
+#thumbnail {
+    position: relative;
+    width: 150px;
+    display: inline-block;
+    margin: 5px;
+    vertical-align: top;
 }
